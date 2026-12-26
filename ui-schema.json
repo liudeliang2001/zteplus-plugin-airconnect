@@ -1,0 +1,73 @@
+{
+  "sections": [
+    {
+      "title": "桥接服务",
+      "fields": [
+        {
+          "key": "enable_upnp",
+          "label": "启用 DLNA / UPnP 桥接（小米音箱 / Sonos）",
+          "type": "bool",
+          "default": true,
+          "help": "小米/小爱音箱请先在米家 App 中开启 DLNA 功能。"
+        },
+        {
+          "key": "enable_cast",
+          "label": "启用 Chromecast 桥接（完整版）",
+          "type": "bool",
+          "default": false,
+          "help": "将 Google Home / Nest / Chromecast 音箱桥接为 AirPlay（精简版不含 aircast）。"
+        },
+        {
+          "key": "codec",
+          "label": "音频编码格式",
+          "type": "select",
+          "default": "mp3:320",
+          "options": [
+            { "value": "mp3:320", "label": "MP3 320kbps（推荐 · 兼容小米音箱与歌曲信息）" },
+            { "value": "flac", "label": "FLAC 无损（音质最高 · CPU 占用略高）" },
+            { "value": "aac:192", "label": "AAC 192kbps（低带宽 · 支持歌曲信息）" },
+            { "value": "pcm", "label": "PCM 原始音频（低延迟 · 仅 UPnP）" },
+            { "value": "wav", "label": "WAV 无压缩（兼容性好）" }
+          ]
+        },
+        {
+          "key": "latency",
+          "label": "播放缓冲延迟（RTP:HTTP，毫秒）",
+          "type": "text",
+          "default": "1000:2000",
+          "placeholder": "1000:2000",
+          "help": "若出现卡顿可调大（如 1000:2000）；留空则使用默认 0:0。"
+        },
+        {
+          "key": "name_format",
+          "label": "AirPlay 设备名称模板",
+          "type": "text",
+          "default": "%s+",
+          "placeholder": "%s+",
+          "help": "使用 %s 表示原音箱名，例如 %s+ 或 [AirPlay] %s。"
+        },
+        {
+          "key": "bind_addr",
+          "label": "绑定局域网 IP（留空自动使用路由器 LAN IP）",
+          "type": "text",
+          "default": "",
+          "placeholder": "留空自动检测（如 192.168.5.1）"
+        },
+        {
+          "key": "port_range",
+          "label": "音频流端口范围（可选）",
+          "type": "text",
+          "default": "49152:128",
+          "placeholder": "49152:128",
+          "help": "指定 RTSP/HTTP/RTP 使用的局域网端口段，避免冲突。"
+        },
+        {
+          "key": "drift",
+          "label": "允许时钟微漂移（减少爆音）",
+          "type": "bool",
+          "default": true
+        }
+      ]
+    }
+  ]
+}

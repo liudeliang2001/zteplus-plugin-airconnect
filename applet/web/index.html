@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirConnect 音箱桥接</title>
+  <link rel="stylesheet" href="/api/v1/rpkg-sdk/theme.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="/api/v1/rpkg-sdk/bridge.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="stack ac-page">
+    <section class="card">
+      <div class="card-head">
+        <div class="stack tight">
+          <div class="row wrap">
+            <h1 class="ac-title">AirConnect 音箱桥接</h1>
+            <span id="badge-status" class="badge muted">检测中…</span>
+          </div>
+          <small class="muted">将局域网小米/小爱（DLNA）、Sonos 与 Chromecast 音箱桥接为苹果 AirPlay 音箱</small>
+        </div>
+        <div class="row wrap">
+          <button id="btn-rescan" type="button" class="btn">重新扫描</button>
+          <button id="btn-refresh" type="button" class="btn ghost">刷新</button>
+        </div>
+      </div>
+
+      <div class="metrics ac-metrics">
+        <div class="metric">
+          <small>已发现音箱</small>
+          <strong id="m-speakers">0</strong>
+        </div>
+        <div class="metric">
+          <small>DLNA / UPnP</small>
+          <strong id="m-upnp">—</strong>
+        </div>
+        <div class="metric">
+          <small>Chromecast</small>
+          <strong id="m-cast">—</strong>
+        </div>
+        <div class="metric">
+          <small>绑定网卡 IP</small>
+          <strong id="m-bind">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="stack tight">
+          <h2>局域网音箱列表</h2>
+          <small class="muted">发现后自动在 iPhone / iPad / Mac「隔空播放」中显示，可单独启停或自定义显示名</small>
+        </div>
+      </div>
+      <div id="speakers-wrap">
+        <div class="empty">正在扫描局域网音箱…</div>
+      </div>
+      <div class="hint blue ac-tip">
+        <b>小米 / 小爱音箱使用提示：</b>请在「米家 App → 选择音箱 → 更多设置」中开启 <b>DLNA</b>（或局域网投屏），并确保音箱、路由器和苹果设备处于同一局域网。如播放卡顿，建议在下方保持 <code>MP3 320kbps</code> 与 <code>1000:2000</code> 延迟。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="stack tight">
+          <h2>桥接参数设置</h2>
+          <small class="muted">保存后将平滑重启桥接引擎使新参数生效，不影响路由器网络</small>
+        </div>
+      </div>
+      <form id="cfg-form" class="stack">
+        <div class="grid ac-grid">
+          <label class="ac-check inset">
+            <input id="f-upnp" type="checkbox">
+            <span>
+              <b>启用 DLNA / UPnP（airupnp）</b>
+              <small>支持小米/小爱音箱、Sonos、天猫精灵与 DLNA 电视功放</small>
+            </span>
+          </label>
+          <label class="ac-check inset" id="wrap-cast">
+            <input id="f-cast" type="checkbox">
+            <span>
+              <b>启用 Chromecast（aircast）</b>
+              <small id="cast-help">支持 Google Home / Nest / Chromecast 音频设备</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="grid ac-grid">
+          <label class="ac-field">
+            <span>音频编码格式</span>
+            <select id="f-codec">
+              <option value="mp3:320">MP3 320kbps（推荐 · 兼容小米音箱与歌曲封面）</option>
+              <option value="flac">FLAC 无损（音质最高 · CPU 占用略高）</option>
+              <option value="aac:192">AAC 192kbps（低带宽 · 支持歌曲信息）</option>
+              <option value="pcm">PCM 原始音频（低延迟 · 仅 DLNA）</option>
+              <option value="wav">WAV 无压缩（通用兼容）</option>
+            </select>
+          </label>
+          <label class="ac-field">
+            <span>播放缓冲延迟（RTP:HTTP 毫秒）</span>
+            <input id="f-latency" type="text" placeholder="1000:2000">
+          </label>
+          <label class="ac-field">
+            <span>AirPlay 名称模板（%s 代表原音箱名）</span>
+            <input id="f-namefmt" type="text" placeholder="%s+">
+          </label>
+          <label class="ac-field">
+            <span>绑定局域网 IP（留空自动）</span>
+            <input id="f-bind" type="text" placeholder="留空自动使用路由器 LAN IP">
+          </label>
+          <label class="ac-field">
+            <span>流媒体端口范围</span>
+            <input id="f-ports" type="text" placeholder="49152:128">
+          </label>
+          <label class="ac-check inset ac-drift">
+            <input id="f-drift" type="checkbox">
+            <span>
+              <b>允许时钟微漂移（-r）</b>
+              <small>减少长时间播放时的轻微爆音</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="row between wrap">
+          <small id="cfg-meta" class="muted">AirConnect 插件</small>
+          <button id="btn-save" type="submit" class="btn primary">保存并应用</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <details id="log-details">
+        <summary class="ac-summary">运行日志（最近 200 行 · 纯内存）</summary>
+        <pre id="log-box" class="ac-logs">暂无日志</pre>
+      </details>
+    </section>
+  </main>
+
+  <div id="edit-modal" class="ac-modal" hidden>
+    <div class="card ac-modal-card">
+      <div class="card-head">
+        <h2>编辑音箱桥接参数</h2>
+        <button id="m-close" type="button" class="btn ghost">关闭</button>
+      </div>
+      <form id="dev-form" class="stack">
+        <input id="d-proto" type="hidden">
+        <input id="d-udn" type="hidden">
+        <label class="ac-field">
+          <span>AirPlay 显示名称</span>
+          <input id="d-name" type="text" maxlength="64" required>
+        </label>
+        <label class="ac-field">
+          <span>单独指定编码（留空跟随全局）</span>
+          <select id="d-codec">
+            <option value="">跟随全局设置</option>
+            <option value="mp3:320">MP3 320kbps</option>
+            <option value="flac">FLAC 无损</option>
+            <option value="aac:192">AAC 192kbps</option>
+            <option value="pcm">PCM</option>
+            <option value="wav">WAV</option>
+          </select>
+        </label>
+        <label class="ac-field">
+          <span>单独指定延迟（留空跟随全局）</span>
+          <input id="d-latency" type="text" placeholder="如 1000:2000">
+        </label>
+        <div class="row between">
+          <button id="d-cancel" type="button" class="btn ghost">取消</button>
+          <button id="d-save" type="submit" class="btn primary">保存音箱配置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+.ac-page { max-width: 1080px; margin: 0 auto; }
+.ac-title { margin: 0; font-size: 18px; line-height: 1.3; }
+.ac-metrics { margin-top: 12px; }
+.ac-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.ac-tip { margin-top: 12px; font-size: 12.5px; line-height: 1.55; }
+.ac-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--soft, inherit); }
+.ac-field input, .ac-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--field, var(--inset));
+  color: var(--text);
+  font: inherit;
+}
+.ac-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ac-check input { margin-top: 3px; flex-shrink: 0; }
+.ac-check span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.ac-check small { color: var(--muted); font-size: 11.5px; }
+.ac-check.disabled { opacity: .6; cursor: not-allowed; }
+.ac-drift { align-self: end; }
+.ac-speaker-list { display: flex; flex-direction: column; gap: 8px; }
+.ac-speaker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--inset);
+}
+.ac-speaker.off { opacity: .68; }
+.ac-speaker-main { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
+.ac-speaker-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+.ac-speaker-meta { color: var(--muted); font-size: 12px; }
+.ac-summary { cursor: pointer; font-weight: 600; font-size: 13.5px; padding: 2px 0; }
+.ac-logs {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.5;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.ac-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, .45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ac-modal[hidden] { display: none; }
+.ac-modal-card { width: 100%; max-width: 440px; }

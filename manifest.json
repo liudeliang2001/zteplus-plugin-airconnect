@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "id": "airconnect",
+  "name": "AirConnect 音箱桥接",
+  "version": "1.0.0",
+  "revision": 1,
+  "description": "将局域网内的小米/小爱音箱（DLNA/UPnP）、Sonos 与 Chromecast 音箱桥接为苹果 AirPlay 音箱，支持可视化设备管理与编码调优。",
+  "icon": "assets/icon.svg",
+  "author": "kongjue",
+  "homepage": "https://github.com/kongjue/zteplus-plugin-airconnect",
+  "arch": "arm64",
+  "kind": "service",
+  "min_host_version": "2.1.0",
+  "entry": "bin/run.sh",
+  "restart": "on_failure",
+  "memory_mb": 48,
+  "cpu_affinity": "non_cpu0",
+  "host_api": [
+    "notify",
+    "summary:write"
+  ],
+  "web_ui": {
+    "auto_port": true,
+    "path": "/",
+    "mount": "menu",
+    "title": "AirConnect"
+  },
+  "healthcheck": {
+    "http_path": "/api/health",
+    "interval_s": 30,
+    "timeout_s": 3,
+    "retries": 3
+  },
+  "actions": [
+    {
+      "id": "rescan",
+      "label": "重新扫描音箱",
+      "command": "scripts/rescan.sh",
+      "timeout_s": 15
+    }
+  ],
+  "mcp": {
+    "expose_status": true
+  }
+}

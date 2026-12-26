@@ -1,0 +1,16 @@
+# Secrets & signing private keys (NEVER commit)
+*.key
+*.pem
+keys/
+
+# Build outputs & downloaded upstream binaries
+dist/
+work/
+bin/airconnect-ctl
+bin/airconnect-ctl.xz
+bin/airupnp
+bin/airupnp.xz
+bin/aircast
+bin/aircast.xz
+*.rpkg
+.DS_Store
