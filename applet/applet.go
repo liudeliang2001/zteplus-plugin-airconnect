@@ -28,7 +28,7 @@ import (
 var webFS embed.FS
 
 const (
-	pluginVersion  = "1.0.0"
+	pluginVersion  = "1.0.1"
 	upstreamVer    = "1.12.8"
 	maxLogLines    = 200
 	summarySyncSec = 10
@@ -494,7 +494,6 @@ func (s *supervisor) pushHostSummary(onlyIfChanged bool) {
 		s.mu.Unlock()
 		return
 	}
-	s.lastSum = key
 	s.mu.Unlock()
 
 	req, err := http.NewRequest(http.MethodPost, s.hostAPI+"/v1/summary", bytes.NewReader(body))
@@ -504,10 +503,17 @@ func (s *supervisor) pushHostSummary(onlyIfChanged bool) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+s.hostToken)
 	resp, err := s.httpCli.Do(req)
-	if err == nil {
-		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
-		_ = resp.Body.Close()
+	if err != nil {
+		return // do not record lastSum; retry next cycle
 	}
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+	_ = resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return // host rejected; retry next cycle
+	}
+	s.mu.Lock()
+	s.lastSum = key
+	s.mu.Unlock()
 }
 
 func (s *supervisor) buildHandler(parentCtx context.Context) http.Handler {
