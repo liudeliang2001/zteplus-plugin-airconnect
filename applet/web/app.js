@@ -24,12 +24,17 @@
   }
 
   function apiReq(path, opts) {
+    // 宿主 SDK api() 把以 /api/ 开头的路径当宿主绝对路径直发，必须传相对路径，
+    // SDK 才会拼上 /api/v1/rpkg-ui/<id> 前缀转给插件后台。
+    var rel = String(path || '').replace(/^\/+/, '');
     var s = sdk();
     if (s && typeof s.api === 'function') {
-      return s.api(path, opts);
+      return s.api(rel, opts);
     }
-    var base = window.location.pathname.replace(/[^/]*$/, '');
-    return fetch(base + path.replace(/^\//, ''), opts).then(function (r) {
+    var base = window.location.pathname;
+    if (/\.html?$/.test(base)) { base = base.replace(/[^/]*$/, ''); }
+    if (base.charAt(base.length - 1) !== '/') { base += '/'; }
+    return fetch(base + rel, opts).then(function (r) {
       return r.json().then(function (d) {
         if (!r.ok) { throw new Error((d && d.error) || ('HTTP ' + r.status)); }
         return d;

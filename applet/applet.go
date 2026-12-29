@@ -28,7 +28,7 @@ import (
 var webFS embed.FS
 
 const (
-	pluginVersion  = "1.0.2"
+	pluginVersion  = "1.0.3"
 	upstreamVer    = "1.12.8"
 	maxLogLines    = 200
 	summarySyncSec = 10
