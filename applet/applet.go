@@ -28,7 +28,7 @@ import (
 var webFS embed.FS
 
 const (
-	pluginVersion  = "1.0.1"
+	pluginVersion  = "1.0.2"
 	upstreamVer    = "1.12.8"
 	maxLogLines    = 200
 	summarySyncSec = 10
@@ -633,6 +633,10 @@ func (s *supervisor) buildHandler(parentCtx context.Context) http.Handler {
 		s.logf("手动触发重新扫描局域网音箱")
 		s.restartAll(parentCtx)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "message": "已重新触发局域网音箱扫描，请等待 5–10 秒刷新"})
+	})
+
+	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
 	})
 
 	sub, err := fs.Sub(webFS, "web")

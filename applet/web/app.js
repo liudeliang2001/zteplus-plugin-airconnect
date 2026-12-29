@@ -28,7 +28,8 @@
     if (s && typeof s.api === 'function') {
       return s.api(path, opts);
     }
-    return fetch('.' + path, opts).then(function (r) {
+    var base = window.location.pathname.replace(/[^/]*$/, '');
+    return fetch(base + path.replace(/^\//, ''), opts).then(function (r) {
       return r.json().then(function (d) {
         if (!r.ok) { throw new Error((d && d.error) || ('HTTP ' + r.status)); }
         return d;
